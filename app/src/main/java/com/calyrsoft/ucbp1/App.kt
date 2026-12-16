@@ -2,6 +2,7 @@ package com.calyrsoft.ucbp1
 
 import android.app.Application
 import com.calyrsoft.ucbp1.di.appModule
+import com.calyrsoft.ucbp1.features.clock.clockModule
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
 
@@ -10,7 +11,7 @@ class App: Application() {
         super.onCreate()
         startKoin {
             androidContext(this@App)
-            modules(appModule)
+            modules(appModule, clockModule)
         }
     }
 }

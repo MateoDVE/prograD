@@ -8,6 +8,8 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.calyrsoft.ucbp1.features.camera.presentation.CameraScreen
+import com.calyrsoft.ucbp1.features.splash.presentation.SplashScreen
 import com.calyrsoft.ucbp1.features.cardexample.presentation.CardScreen
 import com.calyrsoft.ucbp1.features.dollar.presentation.DollarScreen
 import com.calyrsoft.ucbp1.features.github.presentation.GithubScreen
@@ -56,6 +58,18 @@ fun AppNavigation(navigationViewModel: NavigationViewModel, modifier: Modifier, 
         startDestination = Screen.Atulado.route,
         modifier = modifier
     ) {
+        composable(Screen.Splash.route) {
+            SplashScreen(
+                onSplashFinished = {
+                    navController.navigate(Screen.Camera.route) {
+                        popUpTo(Screen.Splash.route) { inclusive = true }
+                    }
+                }
+            )
+        }
+        composable(Screen.Camera.route) {
+            CameraScreen(modifier = Modifier)
+        }
         composable(Screen.Github.route) {
             GithubScreen(modifier = Modifier)
         }

@@ -42,6 +42,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.calyrsoft.ucbp1.features.clock.Clock
 import com.calyrsoft.ucbp1.navigation.AppNavigation
 import com.calyrsoft.ucbp1.navigation.NavigationDrawer
 import com.calyrsoft.ucbp1.navigation.NavigationViewModel
@@ -49,6 +50,7 @@ import com.calyrsoft.ucbp1.navigation.Screen
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
+import org.koin.androidx.compose.koinViewModel
 
 class MainActivity : ComponentActivity() {
     private val navigationViewModel: NavigationViewModel by viewModels()
@@ -128,99 +130,4 @@ class MainActivity : ComponentActivity() {
 
     }
 
-    @OptIn(ExperimentalMaterial3Api::class)
-    @Composable
-    fun MainApp( navigationViewModel: NavigationViewModel) {
-        val navController: NavHostController = rememberNavController()
-        val navBackStackEntry by
-        navController.currentBackStackEntryAsState()
-        val currentDestination = navBackStackEntry?.destination
-        val notShowTopBar =
-            (currentDestination?.route?.startsWith(Screen.MovieDetail.route) == true) ||
-            (currentDestination?.route?.startsWith(Screen.Atulado.route) == true)
-        val navigationDrawerItems = listOf(
-            NavigationDrawer.Profile,
-            NavigationDrawer.Dollar,
-            NavigationDrawer.Movie,
-            NavigationDrawer.Github
-        )
-        val drawerState =
-            rememberDrawerState(
-                initialValue =
-                    androidx.compose.material3.DrawerValue.Closed
-            )
-        val coroutineScope = rememberCoroutineScope()
-        if (notShowTopBar) {
-            AppNavigation(
-                navController = navController,
-                navigationViewModel = navigationViewModel,
-                modifier = Modifier
-            )
-        } else {
-        ModalNavigationDrawer(
-            drawerState = drawerState,
-            drawerContent = {
-                ModalDrawerSheet(
-                    modifier = Modifier.width(256.dp)
-                ) {
-                    Box(
-                        modifier = Modifier.width(256.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-
-                        Image(
-                            modifier = Modifier.width(120.dp),
-                            painter = painterResource(
-                                id =
-                                    R.drawable.ic_launcher_background
-                            ),
-                            contentDescription = "Logo",
-                        )
-                        Image(
-                            painter = painterResource(
-                                id =
-                                    R.drawable.ic_launcher_foreground
-                            ),
-                            contentDescription = "Logo",
-                            modifier = Modifier.padding(16.dp)
-                        )
-                    }
-                    navigationDrawerItems.forEach { item ->
-                        val isSelected = currentDestination?.route == item.route
-                        NavigationDrawerItem(
-                            icon = {
-                                Icon(
-                                    imageVector = if (isSelected) item.selectedIcon else item.unselectedIcon,
-                                    contentDescription = item.label
-                                )
-                            },
-                            label = { Text(item.label) },
-                            selected = isSelected,
-                            onClick = {
-                                navController.navigate(item.route) {
-                                    launchSingleTop = true
-                                    restoreState = true
-                                    popUpTo(
-                                        navController.graph.startDestinationId
-                                    ) {
-                                        saveState = true
-                                    }
-                                }
-                                coroutineScope.launch {
-                                    drawerState.close()
-                                }
-                            }
-                        )
-                    }
-                }
-            }
-        ) {
-            NavigationDrawerHost(coroutineScope, drawerState, navigationViewModel, navController)
-        }
-
-    }
-    }
-}
-
-
-
+    @OptIn(ExperimentalMaterial3A

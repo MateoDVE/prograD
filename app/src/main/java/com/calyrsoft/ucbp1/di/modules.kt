@@ -1,6 +1,8 @@
 package com.calyrsoft.ucbp1.di
 
 import com.calyrsoft.ucbp1.R
+import com.calyrsoft.ucbp1.features.camera.data.repository.PhotoRepository
+import com.calyrsoft.ucbp1.features.camera.presentation.CameraViewModel
 import com.calyrsoft.ucbp1.features.dollar.data.api.FirebaseService
 import com.calyrsoft.ucbp1.features.dollar.data.database.AppRoomDatabase
 import com.calyrsoft.ucbp1.features.dollar.data.datasource.DollarLocalDataSource
@@ -150,6 +152,9 @@ val appModule = module {
     single<IFirebaseRepository>{FirebaseRepository(get())}
     factory { UpdateDollarUseCase(get()) }
 
-
+    // Camera/Photo module
+    single(named("photoDao")) { get<AppRoomDatabase>().photoDao() }
+    single { PhotoRepository(get(named("photoDao"))) }
+    viewModel { CameraViewModel(get()) }
 
 }

@@ -2,6 +2,8 @@ package com.calyrsoft.ucbp1.features.webview.presentation
 
 import android.annotation.SuppressLint
 import android.graphics.Bitmap
+import android.os.Handler
+import android.os.Looper
 import android.view.ViewGroup
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
@@ -95,8 +97,21 @@ fun AtuladoScreen(url: String,
                         }
 
                         webViewClient = object : WebViewClient() {
+                            private val TIMEOUT_MS = 10000L
+                            private val handler = Handler(Looper.getMainLooper())
+                            private var timedOut = false
+                            private val timeoutRunnable = Runnable {
+                                if(!timedOut) {
+                                    timedOut = true
+                                    webView.value?.stopLoading()
+                                    // You can load a local error HTML file here
+                                    println("WebView loading timed out.")
+                                }
+                            }
                             override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
                                 view.settings.setSupportZoom(false)
+                                timedOut = false
+                                handler.postDelayed(timeoutRunnable, TIMEOUT_MS)
                             }
 
                             override fun onReceivedError(
@@ -105,12 +120,17 @@ fun AtuladoScreen(url: String,
                                 error: WebResourceError?,
                             ) {
                                 super.onReceivedError(view, request, error)
-
+                                if(!timedOut) {
+                                    handler.removeCallbacks(timeoutRunnable)
+                                }
                                 println("onReceivedError: ${error?.description}")
                             }
 
                             override fun onPageFinished(view: WebView?, url: String?) {
                                 super.onPageFinished(view, url)
+                                if(!timedOut) {
+                                    handler.removeCallbacks(timeoutRunnable)
+                                }
                                 canGoBack = view?.canGoBack() == true
                                 println("onPageFinished: $url")
                             }
@@ -141,5 +161,4 @@ fun AtuladoScreen(url: String,
 
         }
     )
-
 }
